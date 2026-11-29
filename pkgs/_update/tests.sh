@@ -69,6 +69,38 @@ EOF
   grep -q 'buildGo127Module' "$work/root/pkgs/copilotd/default.nix"
 }
 
+check_version_args() (
+  local first="$1" second="$2" work
+  shift 2
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  cd "$work" || return 1
+  mkdir -p pkgs/example bin
+  printf 'version = "1.0";\n' >pkgs/example/default.nix
+
+  printf '#!%s\n' "$BASH" >bin/curl
+  cat >>bin/curl <<'EOF'
+[[ "${!#}" == 'https://api.github.com/repos/example/example/releases/latest' ]] || exit 1
+printf '{"tag_name":"v2.0"}\n'
+EOF
+  printf '#!%s\n' "$BASH" >bin/nix-update
+  cat >>bin/nix-update <<'EOF'
+printf '%s\n' "$*" >>calls
+# Without a pin, nix-update would discover a version and write it to the file.
+if [[ " $* " != *' --version '* ]]; then
+  printf 'version = "3.0";\n' >pkgs/example/default.nix
+fi
+EOF
+  chmod +x bin/*
+
+  PATH="$PWD/bin:$PATH" bash "$SOURCE_ROOT/pkgs/_update/run.sh" \
+    --attr example.backend --attr example.frontend --use-github-releases "$@" || return 1
+  diff -u - calls <<EOF
+--flake --use-github-releases${first:+ $first} example.backend
+--flake --use-github-releases${second:+ $second} example.frontend
+EOF
+)
+
 all_sync_go_builder_hooks_are_pre_hooks() {
   local match file line previous_hook
 
@@ -94,6 +126,12 @@ auto_update_workflow_fails_on_package_errors() {
 }
 
 run_test 'sync-go-builder runs before nix-update' sync_go_builder_runs_before_nix_update
+run_test 'reuse the pre-hook release for every attr' check_version_args \
+  '--version 2.0' '--version 2.0' --pre-hook sync-go-builder:example/example:v
+run_test 'honor an explicit version for every attr' check_version_args \
+  '--version 4.0' '--version 4.0' --version=4.0 --pre-hook sync-go-builder:example/example:v
+run_test 'without a pre-hook only the first attr discovers a version' check_version_args \
+  '' '--version 3.0'
 run_test 'all sync-go-builder hooks are pre-hooks' all_sync_go_builder_hooks_are_pre_hooks
 run_test 'auto-update workflow fails on package errors' auto_update_workflow_fails_on_package_errors
 
