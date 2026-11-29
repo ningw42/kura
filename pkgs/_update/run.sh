@@ -33,14 +33,15 @@ ATTRS=()
 PRE_HOOKS=()
 POST_HOOKS=()
 PASSTHROUGH=()
-EXPLICIT_VERSION=""
+export KURA_VERSION=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --attr)       ATTRS+=("$2"); shift 2 ;;
     --pre-hook)   PRE_HOOKS+=("$2"); shift 2 ;;
     --post-hook)  POST_HOOKS+=("$2"); shift 2 ;;
-    --version)    EXPLICIT_VERSION="$2"; PASSTHROUGH+=("$1" "$2"); shift 2 ;;
+    --version)    KURA_VERSION="$2"; shift 2 ;;
+    --version=*)  KURA_VERSION="${1#--version=}"; shift ;;
     *)            PASSTHROUGH+=("$1"); shift ;;
   esac
 done
@@ -63,17 +64,7 @@ if [[ ! -d "$KURA_PKG_DIR" ]]; then
   exit 1
 fi
 
-# Discover NEW_VERSION before pre-hooks if any are configured (they need it for
-# tag-cloning). Order: explicit --version > GitHub API for the first hook's
-# owner/repo > defer to nix-update.
 _discover_version() {
-  if [[ -n "$EXPLICIT_VERSION" ]]; then
-    KURA_VERSION="$EXPLICIT_VERSION"
-    return
-  fi
-  if [[ ${#PRE_HOOKS[@]} -eq 0 ]]; then
-    return  # post-hooks read KURA_VERSION after nix-update runs
-  fi
   # Parse owner/repo from the first pre-hook spec: `name:owner/repo:...`
   local first="${PRE_HOOKS[0]}"
   local owner_repo
@@ -87,7 +78,6 @@ _discover_version() {
     echo "[run.sh] ERROR: could not determine latest version for $owner_repo" >&2
     exit 1
   fi
-  export KURA_VERSION
   echo "[run.sh] Discovered target version: $KURA_VERSION"
 }
 
@@ -104,41 +94,35 @@ _run_hook() {
 
 # Pre-hooks: run before any nix-update call.
 if [[ ${#PRE_HOOKS[@]} -gt 0 ]]; then
-  _discover_version
+  if [[ -z "$KURA_VERSION" ]]; then _discover_version; fi
   # Short-circuit: if we already match the target, skip pre-hooks AND nix-update
   # (pre-hooks like regen-npm-lockfile clone the upstream tag, which is wasteful
   # when nothing changed).
   OLD_VERSION=$(grep 'version = ' "$KURA_PKG_DIR/default.nix" | head -1 | sed 's/.*"\(.*\)".*/\1/')
-  if [[ "$OLD_VERSION" == "${KURA_VERSION:-}" ]]; then
+  if [[ "$OLD_VERSION" == "$KURA_VERSION" ]]; then
     echo "[run.sh] Already at $KURA_VERSION; skipping pre-hooks and nix-update."
     exit 0
   fi
   for spec in "${PRE_HOOKS[@]}"; do _run_hook "$spec"; done
 fi
 
-# Drive nix-update once per --attr. First call may discover the version;
-# subsequent calls pin to whatever ended up in default.nix.
-PINNED_VERSION="$EXPLICIT_VERSION"
-for i in "${!ATTRS[@]}"; do
-  attr="${ATTRS[$i]}"
+# Reuse the pre-hook or explicit version for every attr. Only let nix-update
+# discover a version on the first attr if we still need one.
+for attr in "${ATTRS[@]}"; do
   args=(--flake "${PASSTHROUGH[@]}")
-  if [[ -n "$PINNED_VERSION" && $i -gt 0 ]]; then
-    # Only inject if PASSTHROUGH didn't already supply --version
-    if ! printf '%s\n' "${PASSTHROUGH[@]}" | grep -qx -- '--version'; then
-      args+=(--version "$PINNED_VERSION")
-    fi
+  if [[ -n "$KURA_VERSION" ]]; then
+    args+=(--version "$KURA_VERSION")
   fi
   echo "[run.sh] nix-update ${args[*]} $attr"
   ( cd "$FLAKE_ROOT" && nix-update "${args[@]}" "$attr" )
 
   # After the first call, read the resolved version from default.nix to pin
   # later --attr calls and to feed post-hooks.
-  if [[ -z "$PINNED_VERSION" ]]; then
-    PINNED_VERSION=$(grep 'version = ' "$KURA_PKG_DIR/default.nix" | head -1 | sed 's/.*"\(.*\)".*/\1/')
+  if [[ -z "$KURA_VERSION" ]]; then
+    KURA_VERSION=$(grep 'version = ' "$KURA_PKG_DIR/default.nix" | head -1 | sed 's/.*"\(.*\)".*/\1/')
   fi
 done
 
-export KURA_VERSION="$PINNED_VERSION"
 echo "[run.sh] Resolved version: $KURA_VERSION"
 
 # Post-hooks: run after all nix-update calls succeed.

@@ -74,7 +74,7 @@ nix run .#update -- --commit                # commit each package separately
 
 ### Multi-attribute packages
 
-Pass `--attr` more than once when a package has sub-derivations with separate hashes. The driver resolves the version from the first attribute and pins later updates to it:
+Pass `--attr` more than once when a package has sub-derivations with separate hashes. The driver pins every attribute to the explicit `--version` or the release selected for pre-hooks. Without either, the first attribute discovers the version and later attributes reuse it:
 
 ```nix
 passthru.updateScript = [
