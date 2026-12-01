@@ -6,13 +6,13 @@
 
 buildGo127Module (finalAttrs: {
   pname = "copilotd";
-  version = "0.9.2";
+  version = "0.10.0";
 
   src = fetchFromGitHub {
     owner = "ningw42";
     repo = "copilotd";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-595P7sWJ9HplXiQv9qCI98WNitm/czWMVDLf8oEuDAs=";
+    hash = "sha256-vByARSBY1I70jHK0s6OTiNCIf2LiCFfr/jcVMUp6gd8=";
   };
 
   vendorHash = "sha256-YMwvVBHlAIB5i/mp1BK9XkuPTFUNi8hpLUqnAqKxX/M=";
