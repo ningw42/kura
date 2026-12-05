@@ -14,7 +14,7 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "herdr";
-  version = "2026-10-14-fbd2ae23927f";
+  version = "2026-12-05-47171967debc";
 
   __structuredAttrs = true;
 
@@ -22,10 +22,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
     owner = "herdrdev";
     repo = "herdr";
     rev = "preview-${finalAttrs.version}";
-    hash = "sha256-NlPYrAQTV/fLlYyx6VeWVWWDzcl4NmTdUFTvDPbX+vo=";
+    hash = "sha256-/d6+F42UJUE9KX0eTnCTJaJ5oelDofTupuSzmvg5szI=";
   };
 
-  cargoHash = "sha256-IPsukFZI+VARH2e4I3dNe6pD8f3NaC3WtLiylfl/qQA=";
+  cargoHash = "sha256-hppCIcIEAbefGYz1PgHmGuwCcnsr5iS9WtjTA+gCI2M=";
 
   zigDeps = zig_0_16.fetchDeps {
     inherit (finalAttrs) pname version;
