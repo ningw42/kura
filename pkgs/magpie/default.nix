@@ -10,13 +10,13 @@
 
 buildGoModule (finalAttrs: {
   pname = "magpie";
-  version = "0.1.6068";
+  version = "0.1.6125";
 
   src = fetchFromGitHub {
     owner = "yetone";
     repo = "magpie";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-TCaT7a+L3qasWnGdeFGxY98/27iO9GteboHYr/Rphf4=";
+    hash = "sha256-Y9YDNmrWr5QBuZHSnwite8gu0djco4LZl8t8Erdulrg=";
   };
 
   # Keep dependencies outside the source tree scanned by upstream's tests.
