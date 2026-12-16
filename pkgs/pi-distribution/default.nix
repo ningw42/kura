@@ -8,17 +8,17 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "pi-distribution";
-  version = "26.12.9";
+  version = "26.12.10";
 
   src = fetchFromGitHub {
     owner = "ningw42";
     repo = "pi-distribution";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-P1Yx1tS5Oy+OVAVCi+FiA1JfNgadxSB2cRhXKPr8DCs=";
+    hash = "sha256-9buNVQwIwSRc/jSBio3Kq1vne5EuMwWyfhFuTOFB4s4=";
   };
 
   npmDepsFetcherVersion = 2;
-  npmDepsHash = "sha256-pgplil21NuXVfsGHgILGYYa0xLHeHkKyyD4LbgJRkUM=";
+  npmDepsHash = "sha256-nySNnThTzR6GcLsRXAokXn3IJ6bMBGSHaIDTTW9/qGo=";
 
   # The package ships TypeScript extensions directly for Pi to load.
   dontNpmBuild = true;

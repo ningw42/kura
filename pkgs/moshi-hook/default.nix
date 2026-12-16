@@ -9,11 +9,11 @@ let
   sources = {
     "x86_64-linux" = {
       artifact = "moshi-hook_Linux_x86_64.tar.gz";
-      hash = "sha256-tWySKaPsYsXc0FrDLEl4XzLzm1KJXHL/ChLDs3/RoIQ=";
+      hash = "sha256-bIcTv9L7I93aGkhJZF2zJlGxlNcpROyrSY5i6oPWChA=";
     };
     "aarch64-darwin" = {
       artifact = "moshi-hook_Darwin_arm64.tar.gz";
-      hash = "sha256-qs9ltz9nAC3J2NAqIlN51YGMoBZrgOgpJUSPgsGxNLI=";
+      hash = "sha256-6ggbpouYjkODsa8dXV4xcQRq9fiaRwjvLCloy2x+2k8=";
     };
   };
 in
@@ -32,7 +32,7 @@ stdenvNoCC.mkDerivation (
   in
   {
     pname = "moshi-hook";
-    version = "0.4.83";
+    version = "0.4.84";
 
     src = artifacts.${stdenvNoCC.hostPlatform.system};
 
