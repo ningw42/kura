@@ -8,13 +8,13 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "pi-distribution";
-  version = "26.12.12";
+  version = "26.12.13";
 
   src = fetchFromGitHub {
     owner = "ningw42";
     repo = "pi-distribution";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-OKXWFKfbWptkT6fQw7ULMWAnD9fvvucJoV1Mqz0I2xw=";
+    hash = "sha256-TczwY1cuLh9Gw6ofxPX4/jI3Bn+uxoJES3Bl/g5jL+Y=";
   };
 
   npmDepsFetcherVersion = 2;
