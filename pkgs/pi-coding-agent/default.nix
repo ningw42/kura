@@ -30,13 +30,13 @@ let
 in
 buildNpmPackage (finalAttrs: {
   pname = "pi-coding-agent";
-  version = "1.11.0";
+  version = "1.12.0";
 
   # Follow llm-agents.nix: compile the already-built npm release with Bun.
   # Keep the registry fetch visible to nix-update for version/hash discovery.
   src = fetchurl {
     url = "https://registry.npmjs.org/@earendil-works/pi-coding-agent/-/pi-coding-agent-${finalAttrs.version}.tgz";
-    hash = "sha256-qNamhK9MZ0Ta/BKnKljoWqGIU09U3uTbA6J346niY44=";
+    hash = "sha256-pfwf44XAhgeA2siK5c2UKCsJnsXafuOXsRWC3lcTvxI=";
   };
 
   postPatch = ''
@@ -45,7 +45,7 @@ buildNpmPackage (finalAttrs: {
   '';
 
   npmDepsFetcherVersion = 2;
-  npmDepsHash = "sha256-9LXOAV+KtbNUa442Av8781cRELfbvBjJZr6qi3KdB8s=";
+  npmDepsHash = "sha256-hYqg1gbmTzbClBbP9LSSo58SiD1QDo9ORYxGp0wyICo=";
   makeCacheWritable = true;
 
   # The npm tarball already contains the compiled JavaScript and model catalog.

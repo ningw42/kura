@@ -13,13 +13,13 @@
 
 let
   pname = "koito";
-  version = "0.3.2";
+  version = "0.3.3";
 
   src = fetchFromGitHub {
     owner = "gabehf";
     repo = "koito";
     rev = "v${version}";
-    hash = "sha256-68+Z4Alzu+4v/PxU1IOboqZkF1pO+y6gswuO+HPS7dk=";
+    hash = "sha256-1aoxQquRP0sryqe8i6FC2NehBXpk5ueFLKexTQb0H6s=";
   };
 
   # Frontend build: react-router (Vite) bundle in client/build/client.
@@ -84,7 +84,7 @@ let
     pname = "${pname}-bin";
     inherit version src;
 
-    vendorHash = "sha256-W/+ByBlEPd4yIUD/E28q93fz6wYgvhwyBvJL8Fm1lNY=";
+    vendorHash = "sha256-sBFZYvYYcQXl+CQetwzwg7nSpSpPcMM3yx+5J1Wihto=";
 
     subPackages = [ "cmd/api" ];
 
