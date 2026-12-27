@@ -10,18 +10,18 @@
 
 buildGoModule (finalAttrs: {
   pname = "magpie";
-  version = "0.1.7778";
+  version = "0.1.7842";
 
   src = fetchFromGitHub {
     owner = "yetone";
     repo = "magpie";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-cRjIeV3/rsWpyC3JO2psr3GOj8zRRXxRT65d2DweVI4=";
+    hash = "sha256-X0jo9tJuPURRAepVZEbGaKfgI57ww5gYA97kG2ZfpeU=";
   };
 
   # Keep dependencies outside the source tree scanned by upstream's tests.
   proxyVendor = true;
-  vendorHash = "sha256-usSeZBxl+D/hRrWKI39Q9ta2zdQ+IC6XGpNZpVlcoqk=";
+  vendorHash = "sha256-cG6jPJdI6qXClbE+R6tp9aVCG4GxCsgHo/Fr8DeE3jU=";
 
   subPackages = [ "." ];
   tags = [ "nogui" ];
