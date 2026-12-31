@@ -45,7 +45,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
   '';
 
   postInstall = ''
-    installBin bin/sk-tmux
     install -D -m 444 plugin/skim.vim -t $vim/plugin
     install -D -m 444 shell/* -t $out/share/skim
 
