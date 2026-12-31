@@ -10,7 +10,7 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "skim";
-  version = "6.0.0";
+  version = "6.0.1";
 
   outputs = [
     "out"
@@ -24,14 +24,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
     # Pin via `rev` (bare tag), not `tag`, so nix-update doesn't re-fetch the
     # dependency hashes on every no-op update. See AGENTS.md ("rev vs tag").
     rev = "v${finalAttrs.version}";
-    hash = "sha256-YkDg3GULwnIrKXOPTEiR2+wLP1ysZBAvBoll6Be66l8=";
+    hash = "sha256-ABGzdjFdjc4aNo6GF9fPG84EEAqd1ZnndkWWZx2KoFI=";
   };
 
   postPatch = ''
     sed -i -e "s|expand('<sfile>:h:h')|'$out'|" plugin/skim.vim
   '';
 
-  cargoHash = "sha256-W/f1nfkUqTqMK80y7yAubwgcdgkv2rd6sp5xl2ven+k=";
+  cargoHash = "sha256-be+dvmaQI0/4lu/z6EmJxADmlI1E0bAi2uRe5rLy9lw=";
 
   nativeBuildInputs = [ installShellFiles ];
 
